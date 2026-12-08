@@ -1,0 +1,42 @@
+cd ~/projects/data-pipeline-dashboard
+cat > frontend/index.html << 'EOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Sales Dashboard</h1>
+    <p id="status">Loading data…</p>
+  </header>
+
+  <main>
+    <section class="kpis">
+      <div class="card"><span class="label">Total revenue</span><span class="value" id="kpi-revenue">–</span></div>
+      <div class="card"><span class="label">Orders</span><span class="value" id="kpi-orders">–</span></div>
+      <div class="card"><span class="label">Units sold</span><span class="value" id="kpi-units">–</span></div>
+      <div class="card"><span class="label">Avg order value</span><span class="value" id="kpi-aov">–</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>All orders</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th><th>Date</th><th>Product</th><th>Category</th>
+            <th>Region</th><th class="num">Qty</th><th class="num">Total</th>
+          </tr>
+        </thead>
+        <tbody id="sales-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
+EOF

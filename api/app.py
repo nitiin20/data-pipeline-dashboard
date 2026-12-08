@@ -5,7 +5,7 @@ from etl.db import get_engine
 
 
 def create_app():
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder="../frontend", static_url_path="")
     engine = get_engine()
 
     def run_query(sql):
@@ -13,6 +13,10 @@ def create_app():
         with engine.connect() as conn:
             rows = conn.execute(text(sql)).mappings().all()
         return [dict(row) for row in rows]
+
+    @app.get("/")
+    def index():
+        return app.send_static_file("index.html")
 
     @app.get("/api/health")
     def health():
