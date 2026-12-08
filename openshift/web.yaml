@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sales-web
+  labels:
+    app: sales-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sales-web
+  template:
+    metadata:
+      labels:
+        app: sales-web
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/nitiin20/data-pipeline-dashboard:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: sales-db-secret
+          env:
+            - name: DB_HOST
+              value: sales-db
+            - name: DB_PORT
+              value: "5432"
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sales-web
+spec:
+  selector:
+    app: sales-web
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: sales-web
+spec:
+  to:
+    kind: Service
+    name: sales-web
+  port:
+    targetPort: 8080
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

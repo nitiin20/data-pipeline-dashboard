@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sales-etl
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: etl
+          image: ghcr.io/nitiin20/data-pipeline-dashboard:latest
+          imagePullPolicy: Always
+          command: ["python", "-m", "etl.run_etl"]
+          envFrom:
+            - secretRef:
+                name: sales-db-secret
+          env:
+            - name: DB_HOST
+              value: sales-db
+            - name: DB_PORT
+              value: "5432"
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}
