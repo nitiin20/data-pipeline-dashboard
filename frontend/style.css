@@ -35,3 +35,27 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 8px 10px; border-bottom: 1px solid #eef0f2; text-align: left; }
 th { color: #656d76; font-weight: 500; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.bar-label { color: #656d76; }
+.bar-track { display: flex; align-items: center; gap: 6px; }
+.bar {
+  flex: none;
+  height: 20px;
+  background: #257de0;
+  border-radius: 0 4px 4px 0;   /* rounded at the value end, square at the start */
+}
+.bar-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar-row:hover .bar { background: #1a5fb0; }

@@ -37,10 +37,53 @@ async function loadSales() {
   }
 }
 
+// Draw a horizontal bar chart inside the element with the given id
+function renderBars(containerId, rows, labelKey) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = "";
+  const max = Math.max(...rows.map((r) => r.revenue));
+
+  for (const r of rows) {
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.title = `${r[labelKey]}: ${money.format(r.revenue)}`; // tooltip on hover
+
+    const label = document.createElement("span");
+    label.className = "bar-label";
+    label.textContent = r[labelKey];
+
+    const track = document.createElement("div");
+    track.className = "bar-track";
+
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.style.width = (r.revenue / max) * 75 + "%"; // biggest bar = 75%, leaves room for the number
+
+    const value = document.createElement("span");
+    value.className = "bar-value";
+    value.textContent = money.format(r.revenue);
+
+    track.append(bar, value);
+    row.append(label, track);
+    container.appendChild(row);
+  }
+}
+
+async function loadCharts() {
+  const [regions, categories, months] = await Promise.all([
+    getJSON("/api/revenue/by-region"),
+    getJSON("/api/revenue/by-category"),
+    getJSON("/api/revenue/monthly"),
+  ]);
+  renderBars("chart-region", regions, "region");
+  renderBars("chart-category", categories, "category");
+  renderBars("chart-monthly", months, "month");
+}
+
 async function init() {
   const status = document.getElementById("status");
   try {
-    await Promise.all([loadSummary(), loadSales()]);
+    await Promise.all([loadSummary(), loadSales(), loadCharts()]);
     status.textContent = "Data loaded from PostgreSQL via the Flask API";
   } catch (err) {
     console.error(err);
