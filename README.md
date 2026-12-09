@@ -1,5 +1,7 @@
 # Sales Data Pipeline Dashboard
 
+![CI/CD](https://github.com/nitiin20/data-pipeline-dashboard/actions/workflows/ci-cd.yml/badge.svg)
+
 An end-to-end data engineering project. Raw sales data in CSV files is cleaned by a Python ETL pipeline, stored in PostgreSQL, served by a Flask REST API, and shown on a web dashboard. Everything runs in Docker containers, is deployed on OpenShift, and is shipped automatically by a GitHub Actions CI/CD pipeline on every push.
 
 **Live demo:** https://sales-web-nraturi08-dev.apps.rm3.7wse.p1.openshiftapps.com
