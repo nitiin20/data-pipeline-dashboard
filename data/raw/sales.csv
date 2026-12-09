@@ -24,7 +24,8 @@ order_id,order_date,product,category,region,quantity,unit_price
 1022,2026-03-15,Laptop,Electronics,North,2,899.99
 1023,2026-03-20,Pen,Stationery,East,150,0.99
 
-
+1024,2026-04-02,Laptop,Electronics,West,1,899.99
+1025,2026-04-05,Desk Chair,Furniture,North,2,149.50
 
 
 
