@@ -83,3 +83,43 @@ jobs:
           tags: |
             ghcr.io/nitiin20/data-pipeline-dashboard:latest
             ghcr.io/nitiin20/data-pipeline-dashboard:${{ github.sha }}
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    env:
+      OPENSHIFT_SERVER: ${{ secrets.OPENSHIFT_SERVER }}
+      OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
+      NAMESPACE: nraturi08-dev
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Install oc CLI
+        run: |
+          curl -sL https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux.tar.gz | tar -xz oc
+          sudo mv oc /usr/local/bin/
+          oc version --client
+
+      - name: Log in to OpenShift
+        run: |
+          oc login --token="$OPENSHIFT_TOKEN" --server="$OPENSHIFT_SERVER"
+          oc project "$NAMESPACE"
+
+      - name: Run ETL job with the new image
+        run: |
+          oc delete job sales-etl --ignore-not-found
+          sed "s|:latest|:${GITHUB_SHA}|" openshift/etl-job.yaml | oc apply -f -
+          oc wait --for=condition=complete job/sales-etl --timeout=180s
+          oc logs job/sales-etl
+
+      - name: Deploy web app with the new image
+        run: |
+          sed "s|:latest|:${GITHUB_SHA}|" openshift/web.yaml | oc apply -f -
+          oc rollout status deployment/sales-web --timeout=180s
+
+      - name: Smoke test
+        run: |
+          HOST=$(oc get route sales-web -o jsonpath='{.spec.host}')
+          curl --fail --retry 5 --retry-delay 5 "https://$HOST/api/health"
