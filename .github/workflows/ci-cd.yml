@@ -1,0 +1,57 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: pipeline
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: sales_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pipeline -d sales_db"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      POSTGRES_USER: pipeline
+      POSTGRES_PASSWORD: ci_password
+      POSTGRES_DB: sales_db
+      DB_HOST: localhost
+      DB_PORT: "5432"
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Create database table
+        run: psql -h localhost -U pipeline -d sales_db -f db/init.sql
+        env:
+          PGPASSWORD: ci_password
+
+      - name: Run ETL
+        run: python -m etl.run_etl
+
+      - name: Run tests
+        run: python -m pytest -v
